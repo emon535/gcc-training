@@ -38,12 +38,12 @@ const fill=t=>t.replace(/\{(\w+)\}/g,(m,k)=>c.fields.find(f=>f.key===k).sample);
 const foot='<p><small>Sample answers only: use your own true details and words. This practice tool is not run by any university.<br>GCC Education · <a href="mailto:info@gcceducation.co.uk">info@gcceducation.co.uk</a></small></p>';
 function still(){document.querySelectorAll('.pics div').forEach(d=>{d.classList.remove('on','talk','listen');d.querySelectorAll('video').forEach(v=>{v.pause();v.currentTime=0})})}
 function move(id){still();['pi','pa'].forEach(p=>{const d=document.getElementById(p),talk=p===id;d.classList.add(talk?'talk':'listen');if(talk)d.classList.add('on');d.querySelector(talk?'.t':'.l').play().catch(()=>{})})}
-function stop(){clearTimeout(timer);player.onplaying=player.onended=player.onpause=player.onwaiting=player.onerror=null;player.pause();if(window.speechSynthesis)speechSynthesis.cancel();still()}
-function say(kind){stop();const id=kind==='q'?'pi':'pa';let fell=false;
+function stop(){clearTimeout(timer);player.onplaying=player.onended=player.onpause=player.onwaiting=player.onerror=null;player.pause();still()}
+function say(kind){stop();const id=kind==='q'?'pi':'pa';
  const done=()=>{still();if(kind==='q'&&!shown)timer=setTimeout(reveal,1500)};
- const fallback=()=>{if(fell||!window.speechSynthesis)return;fell=true;const u=new SpeechSynthesisUtterance(fill(c.questions[i][kind]));u.lang='en-GB';u.onstart=()=>move(id);u.onend=done;u.onerror=still;speechSynthesis.speak(u)};
- player.onplaying=()=>move(id);player.onpause=player.onwaiting=still;player.onended=done;player.onerror=fallback;
- player.src=`audio/${c.id}/${i+1}-${kind}.mp3?v=2`;player.play().catch(e=>{if(e.name!=='AbortError'&&e.name!=='NotAllowedError')fallback()})}
+ player.onplaying=()=>move(id);player.onpause=player.onwaiting=still;player.onended=done;
+ player.onerror=()=>{still();alert('The recording did not load. Check your connection and press play again.')};
+ player.src=`audio/${c.id}/${i+1}-${kind}.mp3?v=3`;player.play().catch(()=>{})}
 const clip=(n,cls)=>`<video class="${cls}" src="video/${n}.mp4" muted loop playsinline preload="auto"></video>`;
 const person=(id,p,label)=>`<div id="${id}" role="img" aria-label="${label}"><img src="video/${p}-still.jpg" alt="">${clip(p+'-listen','l')}${clip(p+'-talk','t')}</div>`;
 function home(){stop();app.innerHTML='<div class="kicker">GCC Education</div><h1>Interview practice</h1><p>Choose your course.</p>'+COURSES.map((x,n)=>`<button class="course" onclick="pick(${n})"><b>${esc(x.title)}</b><small>${esc(x.provider)} · ${x.questions.length} questions</small><span class="go">&#9654; Start practice</span></button>`).join('')+foot}
