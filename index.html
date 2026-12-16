@@ -43,7 +43,7 @@ function say(kind){stop();const id=kind==='q'?'pi':'pa';let fell=false;
  const done=()=>{still();if(kind==='q'&&!shown)timer=setTimeout(reveal,1500)};
  const fallback=()=>{if(fell||!window.speechSynthesis)return;fell=true;const u=new SpeechSynthesisUtterance(fill(c.questions[i][kind]));u.lang='en-GB';u.onstart=()=>move(id);u.onend=done;u.onerror=still;speechSynthesis.speak(u)};
  player.onplaying=()=>move(id);player.onpause=player.onwaiting=still;player.onended=done;player.onerror=fallback;
- player.src=`audio/${c.id}/${i+1}-${kind}.mp3`;player.play().catch(e=>{if(e.name!=='AbortError'&&e.name!=='NotAllowedError')fallback()})}
+ player.src=`audio/${c.id}/${i+1}-${kind}.mp3?v=2`;player.play().catch(e=>{if(e.name!=='AbortError'&&e.name!=='NotAllowedError')fallback()})}
 const clip=(n,cls)=>`<video class="${cls}" src="video/${n}.mp4" muted loop playsinline preload="auto"></video>`;
 const person=(id,p,label)=>`<div id="${id}" role="img" aria-label="${label}"><img src="video/${p}-still.jpg" alt="">${clip(p+'-listen','l')}${clip(p+'-talk','t')}</div>`;
 function home(){stop();app.innerHTML='<div class="kicker">GCC Education</div><h1>Interview practice</h1><p>Choose your course.</p>'+COURSES.map((x,n)=>`<button class="course" onclick="pick(${n})"><b>${esc(x.title)}</b><small>${esc(x.provider)} · ${x.questions.length} questions</small><span class="go">&#9654; Start practice</span></button>`).join('')+foot}
