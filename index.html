@@ -12,15 +12,20 @@ nav a{display:block;color:#fff;text-decoration:none;padding:10px 0;border-top:1p
 main{max-width:520px;margin:auto;padding:18px 16px}h1{font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.5px;margin:4px 0 6px}
 .kicker{color:#2459d3;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
 .card{background:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #10263d14}
-button{font:inherit;font-weight:600;border:1px solid #10263d33;border-radius:999px;padding:12px 16px;margin:4px 0;background:#fff;color:#10263d;cursor:pointer;width:100%}
-button.course{border:0;border-radius:20px;text-align:left;box-shadow:0 8px 24px #10263d14;padding:18px}
-.q{background:#d7b46a;border-color:#d7b46a}.a{background:#2459d3;border-color:#2459d3;color:#fff}
-.label{font-weight:800;color:#2459d3}
+button{font:600 17px/1.3 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin:8px 0 0;padding:12px 16px;border:2px solid #2459d3;border-radius:999px;background:#fff;color:#2459d3;cursor:pointer}
+button:active{transform:scale(.98)}button:disabled{opacity:.35;cursor:default}
+button.course{display:block;border:2px solid #2459d3;border-radius:20px;text-align:left;color:#10263d;margin:14px 0;padding:18px;box-shadow:0 8px 24px #10263d1f}
+.course b{display:block}.course .go{display:block;margin-top:10px;background:#2459d3;color:#fff;border-radius:999px;text-align:center;padding:10px}
+.q{background:#d7b46a;border-color:#d7b46a;color:#10263d;box-shadow:0 6px 16px #d7b46a80}.a{background:#2459d3;color:#fff;box-shadow:0 6px 16px #2459d366}
+.label{font-weight:800;color:#2459d3;font-size:13px;text-transform:uppercase;letter-spacing:1px}.card p{margin:6px 0 4px}
+.dock{position:sticky;bottom:0;background:#f5f7fc;padding:4px 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.dock .next{background:#10263d;border-color:#10263d;color:#fff}
+.link{border:0;background:none;min-height:40px;text-decoration:underline;font-size:15px}
 .pics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pics div{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:3px solid transparent}
-.pics video,.pics img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 35%}.pics video{visibility:hidden}.pics .talk .t,.pics .listen .l{visibility:visible}
+figure{margin:0;text-align:center}figcaption{font-size:13px;font-weight:600;color:#5d6b7c;margin-top:6px}
+.pics div{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;border:3px solid transparent}
+.pics video,.pics img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}.pics video{visibility:hidden}.pics .talk .t,.pics .listen .l{visibility:visible}
 #pi.on{border-color:#d7b46a}#pa.on{border-color:#2459d3}
-.row{display:flex;gap:8px}small{color:#5d6b7c}
+small{color:#5d6b7c}
 </style></head><body>
 <header><div class="bar"><a class="logo" href="./"><img src="https://gcceducation.co.uk/assets/img/logo-light.png" alt="GCC Education"></a>
 <a class="cta" href="https://gcceducation.co.uk/apply.html">Apply now</a>
@@ -39,15 +44,16 @@ function say(kind){stop();const id=kind==='q'?'pi':'pa';let fell=false;
  const a=player=new Audio(`audio/${c.id}/${i+1}-${kind}.mp3`);a.onplaying=()=>move(id);a.onended=a.onpause=a.onwaiting=still;a.onerror=fallback;a.play().catch(e=>{if(e.name!=='AbortError')fallback()})}
 const clip=(n,cls)=>`<video class="${cls}" src="video/${n}.mp4" muted loop playsinline preload="auto"></video>`;
 const person=(id,p,label)=>`<div id="${id}" role="img" aria-label="${label}"><img src="video/${p}-still.jpg" alt="">${clip(p+'-listen','l')}${clip(p+'-talk','t')}</div>`;
-function home(){stop();app.innerHTML='<div class="kicker">GCC Education</div><h1>Interview practice</h1><p>Choose your course.</p>'+COURSES.map((x,n)=>`<button class="course" onclick="pick(${n})">${esc(x.title)}<br><small>${esc(x.provider)} · ${x.questions.length} questions</small></button>`).join('')+foot}
+function home(){stop();app.innerHTML='<div class="kicker">GCC Education</div><h1>Interview practice</h1><p>Choose your course.</p>'+COURSES.map((x,n)=>`<button class="course" onclick="pick(${n})"><b>${esc(x.title)}</b><small>${esc(x.provider)} · ${x.questions.length} questions</small><span class="go">&#9654; Start practice</span></button>`).join('')+foot}
 function pick(n){c=COURSES[n];i=0;shown=false;show()}
-function show(){stop();const x=c.questions[i];
- app.innerHTML=`<div class="kicker">Question ${i+1} of ${c.questions.length}</div><h1>${esc(c.title)}</h1>
- <div class="pics card">${person('pi','i','Interviewer')}${person('pa','a','Applicant')}</div>
- <div class="card"><span class="label">Question</span><p>${esc(x.q)}</p><button class="q" onclick="say('q')">Hear the question</button></div>
- <div class="card">${shown?`<span class="label">Sample answer</span><p>${esc(x.a?fill(x.a):x.note)}</p>${x.a?'<button class="a" onclick="say(\'a\')">Hear the sample answer</button>':''}`:'<p>Say your answer out loud first.</p><button class="a" onclick="shown=true;show()">Show sample answer</button>'}</div>
- <div class="row"><button onclick="go(-1)">Back</button><button onclick="go(1)">Next</button></div>
- <button onclick="home()">All courses</button>`+foot}
-function go(d){i=Math.min(Math.max(i+d,0),c.questions.length-1);shown=false;show()}
+function show(){stop();const x=c.questions[i],n=c.questions.length;
+ app.innerHTML=`<div class="kicker">Question ${i+1} of ${n}</div><h1>${esc(c.title)}</h1>
+ <div class="pics card"><figure>${person('pi','i','Interviewer')}<figcaption>Interviewer</figcaption></figure><figure>${person('pa','a','Applicant')}<figcaption>Applicant</figcaption></figure></div>
+ <div class="card"><span class="label">Question</span><p>${esc(x.q)}</p><button class="q" onclick="say('q')">&#9654; Play question again</button></div>
+ <div class="card">${shown?`<span class="label">Sample answer</span><p>${esc(x.a?fill(x.a):x.note)}</p>${x.a?'<button class="a" onclick="say(\'a\')">&#9654; Play answer again</button>':''}`:'<p>Say your answer out loud first.</p><button class="a" onclick="shown=true;show()">Show and hear sample answer</button>'}</div>
+ <div class="dock"><button onclick="go(-1)" ${i?'':'disabled'}>&#8592; Back</button><button class="next" onclick="go(1)" ${i<n-1?'':'disabled'}>Next &#8594;</button></div>
+ <button class="link" onclick="home()">All courses</button>`+foot;
+ if(!shown)say('q');else if(x.a)say('a')}
+function go(d){i=Math.min(Math.max(i+d,0),c.questions.length-1);shown=false;show();scrollTo(0,0)}
 home();
 </script></body></html>
