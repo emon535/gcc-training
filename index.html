@@ -1,20 +1,36 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Interview Practice</title><style>
-body{margin:0;background:#142729;color:#fff;font:17px/1.5 system-ui,sans-serif;border-top:6px solid #edb75a}
-main{max-width:480px;margin:auto;padding:16px}h1{font-size:20px;color:#edb75a;margin:0 0 4px}
-.card{background:#1c3033;border-radius:14px;padding:16px;margin:12px 0}
-button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 14px;margin:4px 0;background:#2b474b;color:#fff;cursor:pointer;width:100%}
-.q{background:#edb75a;color:#142729}.a{background:#7dd8c4;color:#142729}
-.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pics div{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:3px solid transparent;filter:brightness(.7)}
+<title>Interview Practice | GCC Education</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#f5f7fc;color:#10263d;font:16px/1.55 Inter,system-ui,sans-serif}
+header{background:#0d2034;position:sticky;top:0;z-index:5}
+.bar{max-width:520px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:10px;color:#fff}
+.bar .logo{margin-right:auto;color:#fff;font-weight:800;text-decoration:none}.logo img{height:52px;display:block}
+.cta{background:#d7b46a;color:#10263d;font-weight:600;font-size:14px;text-decoration:none;padding:9px 14px;border-radius:999px}
+summary{list-style:none;cursor:pointer;font-size:28px;line-height:1;padding:4px}summary::-webkit-details-marker{display:none}
+nav{position:absolute;left:0;right:0;top:100%;background:#0d2034;padding:4px 16px 12px}
+nav a{display:block;color:#fff;text-decoration:none;padding:10px 0;border-top:1px solid #ffffff22;max-width:488px;margin:auto}
+main{max-width:520px;margin:auto;padding:18px 16px}h1{font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.5px;margin:4px 0 6px}
+.kicker{color:#2459d3;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.card{background:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #10263d14}
+button{font:inherit;font-weight:600;border:1px solid #10263d33;border-radius:999px;padding:12px 16px;margin:4px 0;background:#fff;color:#10263d;cursor:pointer;width:100%}
+button.course{border:0;border-radius:20px;text-align:left;box-shadow:0 8px 24px #10263d14;padding:18px}
+.q{background:#d7b46a;border-color:#d7b46a}.a{background:#2459d3;border-color:#2459d3;color:#fff}
+.label{font-weight:800;color:#2459d3}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pics div{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:3px solid transparent}
 .pics video{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 35%}.pics .t{visibility:hidden}.pics .on .t{visibility:visible}
-.pics div.on{filter:none}#pi.on{border-color:#edb75a}#pa.on{border-color:#7dd8c4}
-input{font:inherit;width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:0;margin:2px 0 10px}
-.row{display:flex;gap:8px}small{color:#a9bdbd}label{font-size:14px}
-</style></head><body><main id="app"></main><script src="courses.js"></script><script>
-const app=document.getElementById('app');let c,i=0,shown=false,player,vals={};
+#pi.on{border-color:#d7b46a}#pa.on{border-color:#2459d3}
+.row{display:flex;gap:8px}small{color:#5d6b7c}
+</style></head><body>
+<header><div class="bar"><a class="logo" href="./"><img src="https://gcceducation.co.uk/assets/img/logo-light.png" alt="GCC Education"></a>
+<a class="cta" href="https://gcceducation.co.uk/apply.html">Apply now</a>
+<details><summary aria-label="Menu">&#9776;</summary><nav>
+<a href="./">Interview practice</a><a href="https://gcceducation.co.uk/">GCC Education home</a><a href="https://gcceducation.co.uk/course.html">Courses</a><a href="https://gcceducation.co.uk/university.html">Universities</a><a href="https://gcceducation.co.uk/visa.html">Visa guidance</a><a href="https://gcceducation.co.uk/contact.html">Contact our team</a>
+</nav></details></div></header><main id="app"></main><script src="courses.js"></script><script>
+const app=document.getElementById('app');let c,i=0,shown=false,player;
 const esc=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
-const fill=t=>t.replace(/\{(\w+)\}/g,(m,k)=>vals[k]||c.fields.find(f=>f.key===k).sample);
-const foot='<p><small>Practice tool, not affiliated with any university. Sample answers only: use your own true details and words.</small></p>';
+const fill=t=>t.replace(/\{(\w+)\}/g,(m,k)=>c.fields.find(f=>f.key===k).sample);
+const foot='<p><small>Sample answers only: use your own true details and words. This practice tool is not run by any university.<br>GCC Education · <a href="mailto:info@gcceducation.co.uk">info@gcceducation.co.uk</a></small></p>';
 function stop(){if(player)player.pause();if(window.speechSynthesis)speechSynthesis.cancel();document.querySelectorAll('.pics div').forEach(e=>e.classList.remove('on'))}
 function say(kind){stop();const img=document.getElementById(kind==='q'?'pi':'pa');img.classList.add('on');const t=img.querySelector('.t');t.currentTime=0;t.play().catch(()=>{});
  const done=()=>img.classList.remove('on');let fell=false;
@@ -22,17 +38,15 @@ function say(kind){stop();const img=document.getElementById(kind==='q'?'pi':'pa'
  player=new Audio(`audio/${c.id}/${i+1}-${kind}.mp3`);player.onended=done;player.onerror=fallback;player.play().catch(fallback)}
 const clip=(n,cls)=>`<video class="${cls}" src="video/${n}.mp4" poster="video/${n}.jpg" muted loop autoplay playsinline></video>`;
 const person=(id,p,label)=>`<div id="${id}" role="img" aria-label="${label}">${clip(p+'-listen','l')}${clip(p+'-talk','t')}</div>`;
-function home(){stop();app.innerHTML='<h1>Interview Practice</h1><p>Choose your course.</p>'+COURSES.map((x,n)=>`<button onclick="pick(${n})">${esc(x.title)}<br><small>${esc(x.provider)} · ${x.questions.length} questions</small></button>`).join('')+foot}
-function pick(n){c=COURSES[n];i=0;vals={};try{vals=JSON.parse(localStorage.getItem(c.id))||{}}catch(e){}details()}
-function details(){stop();app.innerHTML=`<h1>Your details</h1><p><small>These appear in the written answers and stay on this device. Blank boxes use the sample.</small></p>`+c.fields.map(f=>`<label>${esc(f.label)}<input data-k="${f.key}" value="${esc(vals[f.key]||'')}" placeholder="${esc(f.sample)}"></label>`).join('')+'<button class="a" onclick="save()">Start practising</button><button onclick="home()">All courses</button>'}
-function save(){document.querySelectorAll('input').forEach(e=>vals[e.dataset.k]=e.value.trim());try{localStorage.setItem(c.id,JSON.stringify(vals))}catch(e){}shown=false;show()}
+function home(){stop();app.innerHTML='<div class="kicker">GCC Education</div><h1>Interview practice</h1><p>Choose your course.</p>'+COURSES.map((x,n)=>`<button class="course" onclick="pick(${n})">${esc(x.title)}<br><small>${esc(x.provider)} · ${x.questions.length} questions</small></button>`).join('')+foot}
+function pick(n){c=COURSES[n];i=0;shown=false;show()}
 function show(){stop();const x=c.questions[i];
- app.innerHTML=`<h1>${esc(c.title)}</h1><small>Question ${i+1} of ${c.questions.length}</small>
+ app.innerHTML=`<div class="kicker">Question ${i+1} of ${c.questions.length}</div><h1>${esc(c.title)}</h1>
  <div class="pics card">${person('pi','i','Interviewer')}${person('pa','a','Applicant')}</div>
- <div class="card"><b style="color:#edb75a">Question</b><p>${esc(x.q)}</p><button class="q" onclick="say('q')">Hear the question</button></div>
- <div class="card">${shown?`<b style="color:#7dd8c4">Sample answer</b><p>${esc(x.a?fill(x.a):x.note)}</p>${x.a?'<button class="a" onclick="say(\'a\')">Hear the sample answer</button>':''}`:'<p>Say your answer out loud first.</p><button class="a" onclick="shown=true;show()">Show sample answer</button>'}</div>
+ <div class="card"><span class="label">Question</span><p>${esc(x.q)}</p><button class="q" onclick="say('q')">Hear the question</button></div>
+ <div class="card">${shown?`<span class="label">Sample answer</span><p>${esc(x.a?fill(x.a):x.note)}</p>${x.a?'<button class="a" onclick="say(\'a\')">Hear the sample answer</button>':''}`:'<p>Say your answer out loud first.</p><button class="a" onclick="shown=true;show()">Show sample answer</button>'}</div>
  <div class="row"><button onclick="go(-1)">Back</button><button onclick="go(1)">Next</button></div>
- <button onclick="details()">Edit my details</button><button onclick="home()">All courses</button>`+foot}
+ <button onclick="home()">All courses</button>`+foot}
 function go(d){i=Math.min(Math.max(i+d,0),c.questions.length-1);shown=false;show()}
 home();
 </script></body></html>
