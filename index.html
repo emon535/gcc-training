@@ -5,8 +5,9 @@ main{max-width:480px;margin:auto;padding:16px}h1{font-size:20px;color:#edb75a;ma
 .card{background:#1c3033;border-radius:14px;padding:16px;margin:12px 0}
 button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 14px;margin:4px 0;background:#2b474b;color:#fff;cursor:pointer;width:100%}
 .q{background:#edb75a;color:#142729}.a{background:#7dd8c4;color:#142729}
-.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pics img{width:100%;border-radius:14px;border:3px solid transparent;filter:brightness(.55);box-sizing:border-box}
-.pics img.on{filter:none}#pi.on{border-color:#edb75a}#pa.on{border-color:#7dd8c4}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pics div{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:3px solid transparent;filter:brightness(.7)}
+.pics video{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 35%}.pics .t{visibility:hidden}.pics .on .t{visibility:visible}
+.pics div.on{filter:none}#pi.on{border-color:#edb75a}#pa.on{border-color:#7dd8c4}
 input{font:inherit;width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:0;margin:2px 0 10px}
 .row{display:flex;gap:8px}small{color:#a9bdbd}label{font-size:14px}
 </style></head><body><main id="app"></main><script src="courses.js"></script><script>
@@ -14,18 +15,20 @@ const app=document.getElementById('app');let c,i=0,shown=false,player,vals={};
 const esc=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 const fill=t=>t.replace(/\{(\w+)\}/g,(m,k)=>vals[k]||c.fields.find(f=>f.key===k).sample);
 const foot='<p><small>Practice tool, not affiliated with any university. Sample answers only: use your own true details and words.</small></p>';
-function stop(){if(player)player.pause();if(window.speechSynthesis)speechSynthesis.cancel();document.querySelectorAll('.pics img').forEach(e=>e.classList.remove('on'))}
-function say(kind){stop();const img=document.getElementById(kind==='q'?'pi':'pa');img.classList.add('on');
+function stop(){if(player)player.pause();if(window.speechSynthesis)speechSynthesis.cancel();document.querySelectorAll('.pics div').forEach(e=>e.classList.remove('on'))}
+function say(kind){stop();const img=document.getElementById(kind==='q'?'pi':'pa');img.classList.add('on');const t=img.querySelector('.t');t.currentTime=0;t.play().catch(()=>{});
  const done=()=>img.classList.remove('on');let fell=false;
  const fallback=()=>{if(fell||!window.speechSynthesis)return;fell=true;const u=new SpeechSynthesisUtterance(fill(c.questions[i][kind]));u.lang='en-GB';u.pitch=kind==='q'?0.8:1.2;u.onend=done;speechSynthesis.speak(u)};
  player=new Audio(`audio/${c.id}/${i+1}-${kind}.mp3`);player.onended=done;player.onerror=fallback;player.play().catch(fallback)}
+const clip=(n,cls)=>`<video class="${cls}" src="video/${n}.mp4" poster="video/${n}.jpg" muted loop autoplay playsinline></video>`;
+const person=(id,p,label)=>`<div id="${id}" role="img" aria-label="${label}">${clip(p+'-listen','l')}${clip(p+'-talk','t')}</div>`;
 function home(){stop();app.innerHTML='<h1>Interview Practice</h1><p>Choose your course.</p>'+COURSES.map((x,n)=>`<button onclick="pick(${n})">${esc(x.title)}<br><small>${esc(x.provider)} · ${x.questions.length} questions</small></button>`).join('')+foot}
 function pick(n){c=COURSES[n];i=0;vals={};try{vals=JSON.parse(localStorage.getItem(c.id))||{}}catch(e){}details()}
 function details(){stop();app.innerHTML=`<h1>Your details</h1><p><small>These appear in the written answers and stay on this device. Blank boxes use the sample.</small></p>`+c.fields.map(f=>`<label>${esc(f.label)}<input data-k="${f.key}" value="${esc(vals[f.key]||'')}" placeholder="${esc(f.sample)}"></label>`).join('')+'<button class="a" onclick="save()">Start practising</button><button onclick="home()">All courses</button>'}
 function save(){document.querySelectorAll('input').forEach(e=>vals[e.dataset.k]=e.value.trim());try{localStorage.setItem(c.id,JSON.stringify(vals))}catch(e){}shown=false;show()}
 function show(){stop();const x=c.questions[i];
  app.innerHTML=`<h1>${esc(c.title)}</h1><small>Question ${i+1} of ${c.questions.length}</small>
- <div class="pics card"><img id="pi" src="img/interviewer.jpg" alt="Interviewer"><img id="pa" src="img/applicant.jpg" alt="Applicant"></div>
+ <div class="pics card">${person('pi','i','Interviewer')}${person('pa','a','Applicant')}</div>
  <div class="card"><b style="color:#edb75a">Question</b><p>${esc(x.q)}</p><button class="q" onclick="say('q')">Hear the question</button></div>
  <div class="card">${shown?`<b style="color:#7dd8c4">Sample answer</b><p>${esc(x.a?fill(x.a):x.note)}</p>${x.a?'<button class="a" onclick="say(\'a\')">Hear the sample answer</button>':''}`:'<p>Say your answer out loud first.</p><button class="a" onclick="shown=true;show()">Show sample answer</button>'}</div>
  <div class="row"><button onclick="go(-1)">Back</button><button onclick="go(1)">Next</button></div>
